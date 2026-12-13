@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TeamSpeak 3
+Comment=TeamSpeak 3 Voice Communication Client
+Exec=/home/<user>/Applications/TeamSpeak3-Client-linux_amd64/ts3client_runscript.sh %u
+Path=/home/<user>/Applications/TeamSpeak3-Client-linux_amd64
+Icon=/home/<user>/.local/share/icons/hicolor/scalable/apps/teamspeak.svg
+Terminal=false
+Categories=Network;Chat;
+MimeType=x-scheme-handler/ts3server;
+StartupWMClass=TeamSpeak 3

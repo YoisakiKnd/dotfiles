@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Teleaf
+Comment=Telegram 终端客户端
+Exec=/home/<user>/.local/bin/congminal --config /home/<user>/.config/congminal/teleaf.toml
+Path=/home/<user>/Applications/teleaf-0.3.4-linux-x86_64
+Icon=/home/<user>/.local/share/icons/hicolor/scalable/apps/teleaf.svg
+Terminal=false
+Type=Application
+Categories=Network;Chat;

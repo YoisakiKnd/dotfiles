@@ -1,0 +1,32 @@
+[font]
+family = ["Maple Mono NF CN", "Maple Mono NF", "Maple Mono CN", "Maple Mono"]
+size = 16
+line-height = 1.0
+ligatures = true
+
+[appearance]
+theme = "dark"
+command-marks = true
+
+[colors]
+foreground = "#eef5ee"
+background = "#0f1310"
+cursor = "#a6d189"
+cursor-text = "#0d120e"
+selection-background = "#2a3c30"
+preedit-background = "#26322b"
+bold-is-bright = true
+palette = [
+    "#1c241f", "#e78284", "#a6d189", "#e5c890",
+    "#85c1dc", "#ca9ee6", "#81c8be", "#bfd0c3",
+    "#5a6b5e", "#f39b9d", "#bde6a1", "#f2d9a6",
+    "#a6d8ef", "#dab8f0", "#9ee2d8", "#eef5ee"
+]
+
+[shell]
+program = "/home/<user>/.local/bin/teleaf"
+working-directory = "/home/<user>/Applications/teleaf-0.3.4-linux-x86_64"
+
+[window]
+columns = 120
+rows = 36

@@ -1,0 +1,7 @@
+*.bak
+*.bak-*
+*.log
+*.tmp
+.DS_Store
+cached_layouts
+crash.log
