@@ -1,0 +1,39 @@
+singleton Theme 1.0 Theme.qml
+singleton Config 1.0 Config.qml
+singleton UiState 1.0 UiState.qml
+singleton Niri 1.0 Niri.qml
+singleton Metrics 1.0 Metrics.qml
+singleton Notify 1.0 Notify.qml
+singleton Clip 1.0 Clip.qml
+singleton Settings 1.0 Settings.qml
+Card 1.0 Card.qml
+IconButton 1.0 IconButton.qml
+Slider 1.0 Slider.qml
+Tile 1.0 Tile.qml
+StatBar 1.0 StatBar.qml
+PowerButton 1.0 PowerButton.qml
+WorkspacePills 1.0 WorkspacePills.qml
+TrayRow 1.0 TrayRow.qml
+Backdrop 1.0 Backdrop.qml
+Bar 1.0 Bar.qml
+ControlCenter 1.0 ControlCenter.qml
+Dashboard 1.0 Dashboard.qml
+Launcher 1.0 Launcher.qml
+Osd 1.0 Osd.qml
+NotificationPopups 1.0 NotificationPopups.qml
+NotificationCenter 1.0 NotificationCenter.qml
+LockScreen 1.0 LockScreen.qml
+ClipboardPanel 1.0 ClipboardPanel.qml
+Switch 1.0 Switch.qml
+ToggleRow 1.0 ToggleRow.qml
+ActionPill 1.0 ActionPill.qml
+SettingsPanel 1.0 SettingsPanel.qml
+SettingsAppearance 1.0 SettingsAppearance.qml
+SettingsNiri 1.0 SettingsNiri.qml
+SettingsDisplay 1.0 SettingsDisplay.qml
+SettingsSound 1.0 SettingsSound.qml
+SettingsNetwork 1.0 SettingsNetwork.qml
+SettingsBluetooth 1.0 SettingsBluetooth.qml
+SettingsPower 1.0 SettingsPower.qml
+SettingsBarPage 1.0 SettingsBarPage.qml
+SettingsAbout 1.0 SettingsAbout.qml

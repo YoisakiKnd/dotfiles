@@ -1,0 +1,142 @@
+/* Sage Obsidian (#a6d189) — GTK3 暗夜鼠尾草绿配色（适配 Thunar / pavucontrol 等） */
+
+@define-color theme_bg_color #141916;
+@define-color theme_fg_color #eef5ee;
+@define-color theme_base_color #0f1310;
+@define-color theme_text_color #eef5ee;
+@define-color theme_selected_bg_color #a6d189;
+@define-color theme_selected_fg_color #0d120e;
+
+@define-color insensitive_bg_color #121714;
+@define-color insensitive_fg_color #7c8e80;
+@define-color insensitive_base_color #0f1310;
+
+@define-color theme_unfocused_bg_color #121613;
+@define-color theme_unfocused_fg_color #bfd0c3;
+@define-color theme_unfocused_base_color #0f1310;
+@define-color theme_unfocused_text_color #bfd0c3;
+@define-color theme_unfocused_selected_bg_color #4f6b42;
+@define-color theme_unfocused_selected_fg_color #eef5ee;
+
+@define-color borders #2d3831;
+@define-color unfocused_borders #222b25;
+
+@define-color warning_color #e5c890;
+@define-color error_color #e78284;
+@define-color success_color #a6d189;
+
+window,
+.background {
+    background-color: #141916;
+    color: #eef5ee;
+}
+
+headerbar,
+.titlebar,
+menubar,
+toolbar {
+    background-color: #141916;
+    color: #eef5ee;
+    border-color: #2d3831;
+}
+
+treeview.view,
+.view,
+textview text,
+iconview {
+    background-color: #0f1310;
+    color: #eef5ee;
+}
+
+treeview.view:selected,
+treeview.view:selected:focus,
+iconview:selected,
+row:selected,
+selection {
+    background-color: #a6d189;
+    color: #0d120e;
+}
+
+.thunar .sidebar,
+.thunar .sidebar treeview.view,
+placessidebar,
+placessidebar list {
+    background-color: #111613;
+    color: #bfd0c3;
+}
+
+.thunar .sidebar treeview.view:selected,
+placessidebar row:selected {
+    background-color: rgba(166, 209, 137, 0.22);
+    color: #bde6a1;
+}
+
+entry {
+    background-color: #0f1310;
+    color: #eef5ee;
+    border-color: #2d3831;
+}
+
+entry:focus {
+    border-color: #a6d189;
+    box-shadow: inset 0 0 0 1px rgba(166, 209, 137, 0.35);
+}
+
+button {
+    background-image: none;
+    background-color: #1f2722;
+    color: #eef5ee;
+    border-color: #2d3831;
+}
+
+button:hover {
+    background-color: #26322b;
+    border-color: rgba(166, 209, 137, 0.48);
+}
+
+button:checked,
+button.suggested-action {
+    background-color: #a6d189;
+    color: #0d120e;
+    border-color: #a6d189;
+}
+
+menu,
+.menu,
+popover,
+popover.background {
+    background-color: #1a211d;
+    color: #eef5ee;
+    border: 1px solid rgba(166, 209, 137, 0.32);
+}
+
+menuitem:hover {
+    background-color: rgba(166, 209, 137, 0.22);
+    color: #eef5ee;
+}
+
+scale highlight,
+progressbar progress {
+    background-color: #a6d189;
+}
+
+scale trough,
+progressbar trough {
+    background-color: #26322b;
+}
+
+scrollbar slider {
+    background-color: rgba(124, 142, 128, 0.45);
+    border-radius: 99px;
+}
+
+scrollbar slider:hover {
+    background-color: rgba(166, 209, 137, 0.65);
+}
+
+tooltip,
+tooltip.background {
+    background-color: #141916;
+    color: #eef5ee;
+    border: 1px solid rgba(166, 209, 137, 0.42);
+}

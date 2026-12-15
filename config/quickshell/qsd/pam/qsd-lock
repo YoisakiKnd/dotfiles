@@ -1,0 +1,2 @@
+# Quickshell 锁屏专用 PAM 配置（仅密码认证）
+auth required pam_unix.so
