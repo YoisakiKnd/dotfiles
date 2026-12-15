@@ -51,7 +51,7 @@ QtObject {
     readonly property int radiusSm: 10
     readonly property int radiusXs: 8
     readonly property int barHeight: Settings.barHeight
-    readonly property int barMargin: 8
+    readonly property int barMargin: 4
     readonly property int panelWidth: 440
 
     // ---- 动效时长（适配 165Hz 高刷屏）----

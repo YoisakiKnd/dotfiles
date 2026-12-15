@@ -105,8 +105,7 @@ environment {
     XCURSOR_THEME "congmiao-cursors"
     XCURSOR_SIZE "48"
     QT_QPA_PLATFORM "wayland;xcb"
-    QT_IM_MODULE "fcitx"
-    GTK_IM_MODULE "fcitx"
+    QT_IM_MODULES "wayland;fcitx"
     XMODIFIERS "@im=fcitx"
     ELECTRON_OZONE_PLATFORM_HINT "auto"
 }

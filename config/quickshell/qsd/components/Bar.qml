@@ -7,21 +7,14 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
 import Quickshell.Services.Mpris
 
-PanelWindow {
-    id: win
+// 三岛悬浮毛玻璃胶囊顶栏：左岛（控制中心/工作区/标题） · 中岛（时钟/日期/天气） · 右岛（状态/托盘/设置）
+Scope {
+    id: barScope
     property var modelData
 
-    screen: modelData
-    anchors { top: true; left: true; right: true }
-    margins { top: Theme.barMargin; left: 10; right: 10 }
-    implicitHeight: Theme.barHeight
-    exclusiveZone: Theme.barHeight + Theme.barMargin
+    readonly property int screenW: modelData ? modelData.width : 1706
 
-    color: "transparent"
-    WlrLayershell.namespace: "qs-bar"
-    WlrLayershell.layer: WlrLayer.Top
-
-    // ---------------- 数据 ----------------
+    // ---------------- 共享数据 ----------------
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -101,56 +94,46 @@ PanelWindow {
         if (activePlayer && activePlayer.canTogglePlaying) activePlayer.togglePlaying()
     }
 
-    // ---------------- 外观 ----------------
-    Rectangle {
-        id: bg
-        anchors.fill: parent
-        radius: Theme.radius
-        color: Theme.glass
-        border.color: Theme.border
-        border.width: 1
+    // ================= 左岛：控制中心 / 工作区 / 窗口标题 =================
+    PanelWindow {
+        id: leftWin
+        screen: barScope.modelData
+        anchors { top: true; left: true }
+        margins { top: Theme.barMargin; left: 10 }
+        implicitWidth: Math.max(84, leftRow.implicitWidth + 16)
+        implicitHeight: Theme.barHeight
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        WlrLayershell.namespace: "qs-bar"
+        WlrLayershell.layer: WlrLayer.Top
 
-        // 表面微渐变氛围层
         Rectangle {
             anchors.fill: parent
-            anchors.margins: 1
-            radius: Theme.radius - 1
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Qt.rgba(166 / 255, 209 / 255, 137 / 255, 0.08) }
-                GradientStop { position: 0.45; color: "transparent" }
-                GradientStop { position: 1.0; color: Qt.rgba(129 / 255, 200 / 255, 190 / 255, 0.07) }
+            radius: Theme.radius
+            color: Theme.glass
+            border.color: Theme.border
+            border.width: 1
+
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                anchors.topMargin: 1
+                height: 1
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 0.5; color: Theme.glassSheen }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
             }
-        }
 
-        // 顶部 1px 玻璃边缘高光
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: 20
-            anchors.rightMargin: 20
-            anchors.topMargin: 1
-            height: 1
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "transparent" }
-                GradientStop { position: 0.5; color: Theme.glassSheen }
-                GradientStop { position: 1.0; color: "transparent" }
-            }
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            spacing: 4
-
-            // ---------- 左区：logo / 工作区 / 窗口标题 ----------
             RowLayout {
-                id: leftArea
+                id: leftRow
+                anchors.centerIn: parent
                 spacing: 6
-                Layout.alignment: Qt.AlignVCenter
 
                 Rectangle {
                     Layout.alignment: Qt.AlignVCenter
@@ -182,13 +165,12 @@ PanelWindow {
                 }
 
                 WorkspacePills {
-                    id: wsPills
-                    outputName: win.modelData ? win.modelData.name : ""
+                    outputName: barScope.modelData ? barScope.modelData.name : ""
                     Layout.alignment: Qt.AlignVCenter
                 }
 
                 Rectangle {
-                    visible: Settings.showWindowTitle && win.windowTitle !== ""
+                    visible: Settings.showWindowTitle && barScope.windowTitle !== ""
                     Layout.alignment: Qt.AlignVCenter
                     width: 1
                     height: 14
@@ -196,34 +178,174 @@ PanelWindow {
                 }
 
                 Text {
-                    visible: Settings.showWindowTitle && win.windowTitle !== ""
-                    text: win.windowTitle
+                    visible: Settings.showWindowTitle && barScope.windowTitle !== ""
+                    text: barScope.windowTitle
                     color: Theme.textDim
                     font.family: Theme.fontMono
                     font.pixelSize: 12
                     elide: Text.ElideRight
-                    // 动态留白，确保窗口标题绝不与屏幕绝对居中的时钟重叠
-                    Layout.maximumWidth: Math.max(
-                        60,
-                        Math.min(260, Math.floor((bg.width - clockPill.width) / 2 - wsPills.implicitWidth - 62))
-                    )
+                    Layout.maximumWidth: Math.max(90, Math.min(260, Math.floor(barScope.screenW * 0.16)))
                     Layout.alignment: Qt.AlignVCenter
                 }
             }
+        }
+    }
 
-            // 中间弹性占位（把左区与右区推向两侧）
-            Item { Layout.fillWidth: true }
+    // ================= 中岛：时钟 / 日期 / 天气（预留顶部 exclusiveZone）=================
+    PanelWindow {
+        id: centerWin
+        screen: barScope.modelData
+        anchors { top: true }
+        margins { top: Theme.barMargin }
+        implicitWidth: centerRow.implicitWidth + 28
+        implicitHeight: Theme.barHeight
+        exclusiveZone: Theme.barHeight
+        color: "transparent"
+        WlrLayershell.namespace: "qs-bar"
+        WlrLayershell.layer: WlrLayer.Top
 
-            // ---------- 右区 ----------
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radius
+            color: UiState.dashboardOpen
+                ? Theme.alpha(Theme.accent, 0.18)
+                : (clockMa.containsMouse ? Theme.glassHi : Theme.glass)
+            border.color: UiState.dashboardOpen
+                ? Theme.borderStrong
+                : (clockMa.containsMouse ? Theme.border : Theme.border)
+            border.width: 1
+            Behavior on color { ColorAnimation { duration: Theme.animFast } }
+            Behavior on border.color { ColorAnimation { duration: Theme.animFast } }
+
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                anchors.topMargin: 1
+                height: 1
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 0.5; color: Theme.glassSheen }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
+            }
+
+            Row {
+                id: centerRow
+                anchors.centerIn: parent
+                spacing: 8
+
+                Text {
+                    text: ""
+                    color: UiState.dashboardOpen ? Theme.accentHi : Theme.accent
+                    font.family: Theme.fontMono
+                    font.pixelSize: 13
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    text: barScope.timeText
+                    color: Theme.text
+                    font.family: Theme.fontMono
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
+                    font.letterSpacing: 0.4
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    visible: Settings.showDate && barScope.screenW > 1100
+                    text: barScope.dateText
+                    color: Theme.textDim
+                    font.family: Theme.fontMono
+                    font.pixelSize: 11
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Rectangle {
+                    visible: Settings.weatherEnabled && Metrics.weatherOk && barScope.screenW > 1200
+                    width: 1
+                    height: 12
+                    color: Theme.alpha(Theme.accent, 0.28)
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Row {
+                    visible: Settings.weatherEnabled && Metrics.weatherOk && barScope.screenW > 1200
+                    spacing: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text {
+                        text: Metrics.weatherIcon
+                        font.family: Theme.fontEmoji
+                        font.pixelSize: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    Text {
+                        text: Metrics.weatherTemp
+                        color: Theme.accentHi
+                        font.family: Theme.fontMono
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+            }
+
+            MouseArea {
+                id: clockMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: UiState.toggle("dashboard")
+            }
+        }
+    }
+
+    // ================= 右岛：媒体 / 监控 / 托盘 / 快捷状态 / 设置 =================
+    PanelWindow {
+        id: rightWin
+        screen: barScope.modelData
+        anchors { top: true; right: true }
+        margins { top: Theme.barMargin; right: 10 }
+        implicitWidth: Math.max(180, rightRow.implicitWidth + 16)
+        implicitHeight: Theme.barHeight
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        WlrLayershell.namespace: "qs-bar"
+        WlrLayershell.layer: WlrLayer.Top
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radius
+            color: Theme.glass
+            border.color: Theme.border
+            border.width: 1
+
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                anchors.topMargin: 1
+                height: 1
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 0.5; color: Theme.glassSheen }
+                    GradientStop { position: 1.0; color: "transparent" }
+                }
+            }
+
             RowLayout {
+                id: rightRow
+                anchors.centerIn: parent
                 spacing: 2
-                Layout.alignment: Qt.AlignVCenter
 
                 // 媒体（仅在有播放器时显示）
                 Item {
-                    visible: Settings.showMedia && win.mediaTitle !== ""
+                    visible: Settings.showMedia && barScope.mediaTitle !== ""
                     Layout.alignment: Qt.AlignVCenter
-                    implicitWidth: mediaRow.implicitWidth + 16
+                    implicitWidth: mediaRow.implicitWidth + 14
                     implicitHeight: 26
                     Rectangle {
                         anchors.fill: parent
@@ -236,19 +358,19 @@ PanelWindow {
                         anchors.centerIn: parent
                         spacing: 5
                         Text {
-                            text: win.mediaPlaying ? "" : ""
+                            text: barScope.mediaPlaying ? "" : ""
                             color: Theme.pink
                             font.family: Theme.fontMono
                             font.pixelSize: 12
                             anchors.verticalCenter: parent.verticalCenter
                         }
                         Text {
-                            text: win.mediaTitle
+                            text: barScope.mediaTitle
                             color: Theme.textDim
                             font.family: Theme.fontMono
                             font.pixelSize: 11
                             elide: Text.ElideRight
-                            width: Math.min(implicitWidth, 120)
+                            width: Math.min(implicitWidth, 110)
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -257,7 +379,7 @@ PanelWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: win.toggleMedia()
+                        onClicked: barScope.toggleMedia()
                     }
                 }
 
@@ -290,42 +412,42 @@ PanelWindow {
 
                 TrayRow {
                     visible: Settings.showTray && SystemTray.items.values.length > 0
-                    parentWindow: win
+                    parentWindow: rightWin
                     Layout.alignment: Qt.AlignVCenter
                 }
 
                 IconButton {
-                    glyph: win.volGlyph
-                    label: win.volMuted ? "静音" : Math.round(win.vol * 100) + "%"
-                    glyphColor: win.volMuted ? Theme.muted : Theme.blue
+                    glyph: barScope.volGlyph
+                    label: barScope.volMuted ? "静音" : Math.round(barScope.vol * 100) + "%"
+                    glyphColor: barScope.volMuted ? Theme.muted : Theme.blue
                     onClicked: (mouse) => {
-                        if (mouse.button === Qt.RightButton) win.toggleMute()
+                        if (mouse.button === Qt.RightButton) barScope.toggleMute()
                         else UiState.toggle("control")
                     }
-                    onWheeled: (delta) => win.adjustVolume(delta > 0 ? 0.05 : -0.05)
+                    onWheeled: (delta) => barScope.adjustVolume(delta > 0 ? 0.05 : -0.05)
                 }
 
                 IconButton {
                     glyph: "󰃠"
-                    label: win.brightnessText
+                    label: barScope.brightnessText
                     glyphColor: Theme.yellow
                     onClicked: UiState.toggle("control")
-                    onWheeled: (delta) => win.adjustBrightness(delta > 0 ? 0.05 : -0.05)
+                    onWheeled: (delta) => barScope.adjustBrightness(delta > 0 ? 0.05 : -0.05)
                 }
 
                 IconButton {
-                    glyph: win.netGlyph
-                    label: win.netLabel
-                    glyphColor: win.netConnected ? Theme.teal : Theme.red
-                    labelColor: win.netConnected ? Theme.text : Theme.muted
+                    glyph: barScope.netGlyph
+                    label: barScope.netLabel
+                    glyphColor: barScope.netConnected ? Theme.teal : Theme.red
+                    labelColor: barScope.netConnected ? Theme.text : Theme.muted
                     onClicked: UiState.toggle("control")
                 }
 
                 IconButton {
-                    visible: win.batPresent
-                    glyph: win.batGlyph
-                    label: win.batText
-                    glyphColor: win.batColor
+                    visible: barScope.batPresent
+                    glyph: barScope.batGlyph
+                    label: barScope.batText
+                    glyphColor: barScope.batColor
                     onClicked: UiState.toggle("control")
                 }
 
@@ -343,62 +465,6 @@ PanelWindow {
                     active: UiState.settingsOpen
                     onClicked: UiState.toggle("settings")
                 }
-            }
-        }
-
-        // ---------- 绝对居中的时钟胶囊 ----------
-        Rectangle {
-            id: clockPill
-            anchors.centerIn: parent
-            width: clockRow.implicitWidth + 24
-            height: 28
-            radius: 10
-            color: UiState.dashboardOpen
-                ? Theme.alpha(Theme.accent, 0.16)
-                : (clockMa.containsMouse ? Theme.glassHi : Qt.rgba(31 / 255, 39 / 255, 34 / 255, 0.72))
-            border.color: UiState.dashboardOpen
-                ? Theme.borderStrong
-                : (clockMa.containsMouse ? Theme.border : Theme.alpha(Theme.accent, 0.24))
-            border.width: 1
-            Behavior on color { ColorAnimation { duration: Theme.animFast } }
-            Behavior on border.color { ColorAnimation { duration: Theme.animFast } }
-
-            Row {
-                id: clockRow
-                anchors.centerIn: parent
-                spacing: 8
-                Text {
-                    text: ""
-                    color: UiState.dashboardOpen ? Theme.accentHi : Theme.accent
-                    font.family: Theme.fontMono
-                    font.pixelSize: 13
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-                Text {
-                    text: win.timeText
-                    color: Theme.text
-                    font.family: Theme.fontMono
-                    font.pixelSize: 13
-                    font.weight: Font.Bold
-                    font.letterSpacing: 0.4
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-                Text {
-                    visible: Settings.showDate && (win.modelData ? win.modelData.width > 1200 : true)
-                    text: win.dateText
-                    color: Theme.textDim
-                    font.family: Theme.fontMono
-                    font.pixelSize: 11
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-            }
-
-            MouseArea {
-                id: clockMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: UiState.toggle("dashboard")
             }
         }
     }
